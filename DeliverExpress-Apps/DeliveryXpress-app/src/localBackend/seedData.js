@@ -41,7 +41,7 @@ export const INITIAL_CONFIGURATION = {
   skipMobileVerification: true,
   skipEmailVerification: true,
   publishableKey: 'pk_test_local_deliverxpress',
-  clientId: 'paypal_client_local_deliverxpress',
+  clientId: 'BAAhaC93lfaPbf9SXi_GNh9gBGQhUHRJ-Lkb8OgTndW26Nl5WAHyQKixxtaRnJOHmL53o6xvDMcFq4MInM',
   googleMapLibraries: 'places',
   googlePlacesApiBaseUrl: ''
 }
