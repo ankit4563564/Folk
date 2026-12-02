@@ -74,27 +74,47 @@ export const useCreateAccount = () => {
     await mutateLogin(userData)
   }
 
+  const getUserInfo = async (token) => {
+    if (!token) return null
+    const res = await fetch('https://www.googleapis.com/userinfo/v2/me', {
+      headers: { Authorization: `Bearer ${token}` }
+    })
+    if (!res.ok) {
+      throw new Error(`Google profile fetch failed (${res.status})`)
+    }
+    return await res.json()
+  }
+
   const signInWithGoogle = async () => {
     try {
       if (response?.type === 'success') {
-        const google_user = await getUserInfo(
-          response.authentication.accessToken
-        )
-
+        const token = response.authentication?.accessToken
+        const google_user = await getUserInfo(token)
+        if (!google_user?.email) {
+          throw new Error('Could not read Google account email')
+        }
         const userData = {
-          phone: '',
+          phone: '+919876543210',
           email: google_user.email,
           password: '',
-          name: google_user.name,
-          picture: google_user.picture,
+          name: google_user.name || google_user.email.split('@')[0],
+          picture: google_user.picture || '',
           type: 'google'
         }
-
         await mutateLogin(userData)
+      } else if (response?.type === 'error') {
+        loginButtonSetter(null)
+        FlashMessage({
+          message: response.error?.message || 'Google Sign-In failed. Use quick sign-in below.'
+        })
+        setGooglePickerVisible(true)
+      } else if (response?.type === 'cancel' || response?.type === 'dismiss') {
+        loginButtonSetter(null)
       }
     } catch (error) {
-      // Handle any errors that occur during AsyncStorage retrieval or other operations
-      console.error('Error retrieving user data from AsyncStorage:', error)
+      console.error('Google sign-in error:', error)
+      loginButtonSetter(null)
+      setGooglePickerVisible(true)
     }
   }
 

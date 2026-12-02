@@ -39,7 +39,7 @@ export const INITIAL_CONFIGURATION = {
   currencySymbol: '₹',
   deliveryRate: 15,
   twilioEnabled: false,
-  androidClientID: '',
+  androidClientID: '533905644782-gafdp7uimaqs44doeegj7hs117jdfkaj.apps.googleusercontent.com',
   iOSClientID: '',
   appAmplitudeApiKey: '',
   googleApiKey: '',
