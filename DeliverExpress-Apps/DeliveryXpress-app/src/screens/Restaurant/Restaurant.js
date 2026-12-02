@@ -697,10 +697,12 @@ function Restaurant(props) {
                               </TextDefault>
                             </View>
                             <TextDefault
+                              textColor={currentTheme.fontSecondColor}
                               style={styles(currentTheme).priceText}
+                              numberOfLines={2}
                               small
                             >
-                              {wrapContentAfterWords(item.description, 5)}
+                              {item.description}
                             </TextDefault>
                             <View style={styles(currentTheme).dealPrice}>
                               <TextDefault
@@ -960,10 +962,12 @@ function Restaurant(props) {
                               </TextDefault>
                             </View>
                             <TextDefault
+                              textColor={currentTheme.fontSecondColor}
                               style={styles(currentTheme).priceText}
+                              numberOfLines={2}
                               small
                             >
-                              {wrapContentAfterWords(item.description, 5)}
+                              {item.description}
                             </TextDefault>
                             <View style={styles(currentTheme).dealPrice}>
                               <TextDefault

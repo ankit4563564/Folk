@@ -356,15 +356,29 @@ function Main(props) {
   const filteredHomeRestaurants = restaurants.filter((rest) => {
     if (selectedCategory !== 'All') {
       const cat = selectedCategory.toLowerCase()
+      const categoryFoodText = (rest.categories || [])
+        .flatMap((c) => [c.title, ...(c.foods || []).map((f) => f.title)])
+        .join(' ')
       const hay = [
         rest.name,
         rest.shopType,
+        ...(rest.cuisines || []),
         ...(rest.tags || []),
-        ...(rest.keywords || [])
+        ...(rest.keywords || []),
+        categoryFoodText
       ]
         .join(' ')
         .toLowerCase()
-      if (!hay.includes(cat)) return false
+      const aliasMap = {
+        pizza: ['pizza', 'italian', 'pasta', 'margherita'],
+        burger: ['burger', 'fast food', 'american', 'grill', 'fries'],
+        biryani: ['biryani', 'mughlai', 'indian', 'tandoor', 'kebab'],
+        indian: ['indian', 'north indian', 'south indian', 'paneer', 'dosa', 'dal'],
+        dessert: ['dessert', 'bakery', 'cafe', 'sweet', 'cake', 'waffle', 'donut', 'mithai'],
+        asian: ['asian', 'chinese', 'sushi', 'momos', 'noodles', 'thai']
+      }
+      const terms = aliasMap[cat] || [cat]
+      if (!terms.some((term) => hay.includes(term))) return false
     }
     if (activeChip === 'fast') return Number(rest.deliveryTime || 30) <= 30
     if (activeChip === 'topRated') return Number(rest.reviewAverage || 0) >= 4.4

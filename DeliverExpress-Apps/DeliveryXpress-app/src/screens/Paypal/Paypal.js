@@ -50,7 +50,7 @@ function Paypal(props) {
     profile?.email || 'demo@folk.app'
   )
   const [customClientId, setCustomClientId] = useState('')
-  const [showSdkWebView, setShowSdkWebView] = useState(false)
+  const [showSdkWebView, setShowSdkWebView] = useState(true)
   const [processing, setProcessing] = useState(false)
 
   const configClientId =
@@ -259,18 +259,6 @@ function Paypal(props) {
             )}
           </View>
         </View>
-
-        <TextDefault small bold textColor={currentTheme.fontSecondColor}>
-          PayPal Client ID (Sandbox or Live — optional for live SDK)
-        </TextDefault>
-        <TextInput
-          value={customClientId}
-          onChangeText={setCustomClientId}
-          autoCapitalize='none'
-          placeholder='Paste PayPal Client ID for live WebView SDK...'
-          placeholderTextColor={currentTheme.fontSecondColor}
-          style={[styles.input, { color: currentTheme.newFontcolor, marginBottom: scale(10) }]}
-        />
 
         {!hasRealClientId && (
           <>
