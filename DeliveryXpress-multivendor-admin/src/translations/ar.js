@@ -1,4 +1,4 @@
-const ar = {
+﻿const ar = {
   translation: {
     'Sign in credentials': 'بيانات تسجيل الدخول',
     'Sign in': 'تسجيل الدخول',
@@ -75,7 +75,7 @@ const ar = {
     'Delivery Rate': 'سعر التوصيل',
     'Currency Symbol': 'رمز العملة',
     enterYourDetailsBelow: 'أدخل تفاصيلك أدناه',
-    LogintoEnatega: 'تسجيل الدخول إلى DeliverXpress',
+    LogintoEnatega: 'تسجيل الدخول إلى Folk',
     RememberMe: 'تذكرني',
     ForgotYourPassword: 'نسيت كلمة المرور؟',
     errorWhileSaving: 'حدث خطأ أثناء الحفظ، حاول مرة أخرى',
@@ -96,7 +96,7 @@ const ar = {
     ChooseSymbol: 'اختيار الرمز',
     PHMail: 'على سبيل المثال، something@email.com',
     EmailName: 'اسم البريد الإلكتروني',
-    PHEnatega: 'على سبيل المثال، DeliverXpress',
+    PHEnatega: 'على سبيل المثال، Folk',
     PHFood: 'على سبيل المثال، FOOD',
     ClientSecretKey: 'مفتاح العميل السري',
     Stripe: 'شريط',
@@ -116,9 +116,9 @@ const ar = {
     ErrorDots: 'خطأ ...',
     NewAddon: 'إضافة جديدة',
     Cuisines: 'المطابخ',
-    EnategaMultivendor: 'DeliverXpress Multivendor',
+    EnategaMultivendor: 'Folk Multivendor',
     ResetPassword: 'إعادة تعيين كلمة المرور',
-    EnategaDashboard: 'لوحة تحكم DeliverXpress',
+    EnategaDashboard: 'لوحة تحكم Folk',
     UpdateOption: 'تحديث الخيار',
     AddOption: 'إضافة الخيار',
     OrderStatusUpdated: 'تم تحديث حالة الطلب',

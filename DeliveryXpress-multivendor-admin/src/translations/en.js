@@ -1,4 +1,4 @@
-const en = {
+﻿const en = {
   translation: {
     'Sign in credentials': 'Sign in credentials',
     'Sign in': 'Sign in',
@@ -75,7 +75,7 @@ const en = {
     'Delivery Rate': 'Delivery Rate',
     'Currency Symbol': 'Currency Symbol',
     enterYourDetailsBelow: 'Enter your details below',
-    LogintoEnatega: 'Login to DeliverXpress',
+    LogintoEnatega: 'Login to Folk',
     RememberMe: 'Remember me',
     ForgotYourPassword: 'Forgot your password?',
     errorWhileSaving: 'An error occured while saving,Try again',
@@ -96,7 +96,7 @@ const en = {
     ChooseSymbol: 'Choose Symbol',
     PHMail: 'e.g something@email.com',
     EmailName: 'Email Name',
-    PHEnatega: 'e.g DeliverXpress',
+    PHEnatega: 'e.g Folk',
     PHFood: 'e.g FOOD',
     ClientSecretKey: 'Client Secret Key',
     Stripe: 'Stripe',
@@ -119,9 +119,9 @@ const en = {
     LoadingDots: 'Loading ...',
     ErrorDots: 'Error ...',
     NewAddon: 'New Addon',
-    EnategaMultivendor: 'DeliverXpress Multivendor',
+    EnategaMultivendor: 'Folk Multivendor',
     ResetPassword: 'Reset Password',
-    EnategaDashboard: 'DeliverXpress Dashboard',
+    EnategaDashboard: 'Folk Dashboard',
     UpdateOption: 'Update Option',
     AddOption: 'Add Option',
     OrderStatusUpdated: 'Order status updated',
