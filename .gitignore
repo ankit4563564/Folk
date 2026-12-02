@@ -1,0 +1,12 @@
+.expo
+.DS_Store
+ios
+android
+node_modules
+package-lock.json
+**/google-service-account.json
+**/*.pem
+**/*.keystore
+**/*.jks
+**/.env
+**/.env.*
