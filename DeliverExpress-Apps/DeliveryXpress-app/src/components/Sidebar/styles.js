@@ -16,7 +16,8 @@ const styles = (props = null) => {
       ...alignment.MTsmall
     },
     item: {
-      paddingVertical: 4,
+      height: 50,
+      justifyContent: 'center',
       borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: props !== null ? props.horizontalLine : '#9B9A9A',
       ...alignment.PBxSmall,
