@@ -26,22 +26,23 @@ const styles = (props = null, newheaderColor = theme.headerMenuBackground) =>
       // ...alignment.MBmedium
     },
     mainContainer: {
-      width: '90%',
-      height: scale(36),
+      width: '92%',
+      height: scale(44),
       justifyContent: 'center',
       alignItems: 'center',
       alignSelf: 'center',
-      borderRadius: scale(40),
+      borderRadius: scale(22),
       backgroundColor: props != null ? props.color1 : 'black',
-
+      borderWidth: 1,
+      borderColor: props != null ? props.borderColor : '#E2E8F0',
       shadowColor: props != null ? props.shadowColor : 'black',
       shadowOffset: {
         width: 0,
-        height: verticalScale(1)
+        height: verticalScale(3)
       },
-      shadowOpacity: 0.2,
-      shadowRadius: verticalScale(1),
-
+      shadowOpacity: 0.08,
+      shadowRadius: verticalScale(6),
+      elevation: 3
     },
     subContainer: {
       width: '90%',

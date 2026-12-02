@@ -8,7 +8,7 @@ const styles = (props = null) => {
       flex: 1
     },
     topContainer: {
-      height: '30%',
+      height: '24%',
       borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: props !== null ? props.horizontalLine : 'transparent'
     },
@@ -16,7 +16,7 @@ const styles = (props = null) => {
       ...alignment.MTsmall
     },
     item: {
-      height: '9.5%',
+      paddingVertical: 4,
       borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: props !== null ? props.horizontalLine : '#9B9A9A',
       ...alignment.PBxSmall,

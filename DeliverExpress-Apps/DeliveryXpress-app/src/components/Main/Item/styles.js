@@ -11,12 +11,16 @@ const styles = (props = null) =>
     },
     restaurantContainer: {
       backgroundColor: props != null ? props.newheaderBG : 'white',
-      borderColor: props != null ? props.borderColor : 'grey',
+      borderColor: props != null ? props.borderColor : '#E2E8F0',
       borderWidth: scale(1),
-      borderRadius: scale(8),
+      borderRadius: scale(18),
       height: scale(280),
       width: '99%',
-
+      shadowColor: '#0F172A',
+      shadowOffset: { width: 0, height: 6 },
+      shadowOpacity: 0.08,
+      shadowRadius: 12,
+      elevation: 4,
 
       ...alignment.MBsmall
     },
@@ -31,8 +35,8 @@ const styles = (props = null) =>
       width: '100%',
       height: '100%',
 
-      borderTopLeftRadius: scale(8),
-      borderTopRightRadius: scale(8)
+      borderTopLeftRadius: scale(17),
+      borderTopRightRadius: scale(17)
     },
     overlayRestaurantContainer: {
       position: 'absolute',
@@ -56,12 +60,12 @@ const styles = (props = null) =>
     },
     deliveryRestaurantOverlay: {
       position: 'absolute',
-      bottom: 15,
-      left: 10,
-      width: scale(45),
-      height: scale(20),
-      borderRadius: scale(10),
-      backgroundColor: props != null ? props.menuBar : 'white',
+      bottom: 12,
+      left: 12,
+      paddingHorizontal: scale(10),
+      height: scale(26),
+      borderRadius: scale(13),
+      backgroundColor: 'rgba(15, 23, 42, 0.85)',
       zIndex: 1,
       justifyContent: 'center',
       alignItems: 'center'

@@ -19,12 +19,18 @@ const styles = (props = null, hasActiveOrders = false) =>
       marginBottom: scale(30)
     },
     mainItem: {
-      padding: 12,
+      padding: 14,
       borderWidth: 1,
-      borderColor: '#E5E7EB',
+      borderColor: props != null ? props.borderColor : '#E2E8F0',
+      backgroundColor: props != null ? props.newheaderBG : '#FFFFFF',
       width: windowWidth / 2 - 30,
-      borderRadius: 8,
-      justifyContent: 'space-between'
+      borderRadius: scale(18),
+      justifyContent: 'space-between',
+      shadowColor: '#0F172A',
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.06,
+      shadowRadius: 10,
+      elevation: 3
     },
     popularMenuImg: {
       width: '100%',

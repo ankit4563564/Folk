@@ -136,45 +136,51 @@ function Item(props) {
                   </TextDefault>
                 </View>
               )}
-              {/* <View style={styles(currentTheme).deliveryRestaurantOverlay}>
+              <View style={styles(currentTheme).deliveryRestaurantOverlay}>
                 <TextDefault
-                  textColor={currentTheme.fontMainColor}
+                  textColor="#FFFFFF"
                   numberOfLines={1}
                   small
                   bolder
                   center>
-                  {item.deliveryTime + ' '}
+                  ⚡ {item.deliveryTime + ' '}
                   {t('min')}
                 </TextDefault>
-              </View> */}
+              </View>
             </View>
           </View>
           <View style={styles().descriptionContainer}>
             <View style={styles().aboutRestaurant}>
               <TextDefault
-                style={{ width: '77%' }}
+                style={{ width: '70%' }}
                 H4
                 numberOfLines={1}
                 textColor={currentTheme.fontThirdColor}
                 bolder>
                 {item.name}
               </TextDefault>
-              <View style={[styles().aboutRestaurant, { width: '23%' }]}>
-                <Feather name="star" size={18} color={currentTheme.newIconColor} />
+              <View style={[styles().aboutRestaurant, { width: '30%', justifyContent: 'flex-end', alignItems: 'center' }]}>
+                <View style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  backgroundColor: '#10B981',
+                  paddingHorizontal: scale(6),
+                  paddingVertical: scale(2),
+                  borderRadius: scale(6)
+                }}>
+                  <Feather name="star" size={12} color="#FFFFFF" />
+                  <TextDefault
+                    textColor="#FFFFFF"
+                    small
+                    bolder
+                    style={{ marginLeft: scale(3) }}>
+                    {item.reviewAverage}
+                  </TextDefault>
+                </View>
                 <TextDefault
-                textColor={currentTheme.fontThirdColor}
-       
-                H4
-                 bolder
-                  style={{ marginLeft: scale(2), marginRight: scale(5)}}
-                 >
-                  {item.reviewAverage}
-                </TextDefault>
-                <TextDefault
-                   textColor={currentTheme.fontNewColor}
-                  style={{ marginLeft: scale(2)}}
-                 
-                  H5>
+                  textColor={currentTheme.fontNewColor}
+                  style={{ marginLeft: scale(4) }}
+                  small>
                   ({item.reviewCount})
                 </TextDefault>
               </View>

@@ -62,13 +62,14 @@ const styles = (props = null) =>
     descriptionContainer: {
       // paddingTop: verticalScale(12),
       // paddingBottom: verticalScale(12),
-      paddingLeft: scale(10),
-      paddingRight: scale(10),
+      paddingLeft: scale(12),
+      paddingRight: scale(12),
       width: '100%',
-      borderColor: props != null ? props.iconBackground : '#E5E7EB',
+      backgroundColor: props != null ? props.newheaderBG : '#FFFFFF',
+      borderColor: props != null ? props.borderColor : '#E2E8F0',
       borderWidth: 1,
-      borderBottomLeftRadius: 8,
-      borderBottomRightRadius: 8,
+      borderBottomLeftRadius: scale(16),
+      borderBottomRightRadius: scale(16),
       height: '35%',
       justifyContent: 'center'
     },
@@ -94,8 +95,8 @@ const styles = (props = null) =>
     restaurantImage: {
       width: scale(270),
       height: '100%',
-      borderTopLeftRadius: scale(8),
-      borderTopRightRadius: scale(8)
+      borderTopLeftRadius: scale(16),
+      borderTopRightRadius: scale(16)
     },
     imageContainer: {
       position: 'relative',
