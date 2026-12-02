@@ -9,6 +9,8 @@ import {
   TouchableOpacity,
   View
 } from 'react-native'
+import AsyncStorage from '@react-native-async-storage/async-storage'
+import { WebView } from 'react-native-webview'
 import { FontAwesome, Ionicons } from '@expo/vector-icons'
 import { myOrders } from '../../apollo/queries'
 import gql from 'graphql-tag'
@@ -24,10 +26,12 @@ import analytics from '../../utils/analytics'
 import { useTranslation } from 'react-i18next'
 import { scale } from '../../utils/scaling'
 import { getOrderById, markOrderPaid } from '../../localBackend/localStore'
+import { successFeedback } from '../../utils/haptics'
 
 const MYORDERS = gql`
   ${myOrders}
 `
+const STRIPE_LINK_STORAGE_KEY = '@folk_stripe_payment_link'
 
 function StripeCheckout(props) {
   const Analytics = analytics()
@@ -43,6 +47,8 @@ function StripeCheckout(props) {
   const [displayAmount, setDisplayAmount] = useState(
     amount != null ? Number(amount).toFixed(2) : '0.00'
   )
+  const [stripeLink, setStripeLink] = useState('')
+  const [showStripeWebView, setShowStripeWebView] = useState(false)
   const [cardName, setCardName] = useState('Alex Morgan')
   const [cardNumber, setCardNumber] = useState('4242 4242 4242 4242')
   const [expiry, setExpiry] = useState('12/28')
@@ -60,6 +66,11 @@ function StripeCheckout(props) {
 
   useEffect(() => {
     Analytics.track(Analytics.events.NAVIGATE_TO_STRIPE)
+    AsyncStorage.getItem(STRIPE_LINK_STORAGE_KEY)
+      .then((saved) => {
+        if (saved) setStripeLink(saved)
+      })
+      .catch(() => {})
     if (amount == null && _id) {
       getOrderById(_id).then((o) => {
         if (o?.orderAmount != null) setDisplayAmount(Number(o.orderAmount).toFixed(2))
@@ -72,15 +83,10 @@ function StripeCheckout(props) {
     return digits.replace(/(.{4})/g, '$1 ').trim()
   }
 
-  const handlePay = async () => {
-    const digits = cardNumber.replace(/\D/g, '')
-    if (!cardName.trim() || digits.length < 12 || expiry.length < 4 || cvc.length < 3) {
-      FlashMessage({ message: 'Please enter valid card details' })
-      return
-    }
+  const completePaidOrder = async (msg = 'Payment successful!') => {
     setProcessing(true)
     try {
-      await new Promise((res) => setTimeout(res, 1100))
+      successFeedback()
       const paidOrder = await markOrderPaid(_id)
       const result = await client.query({
         query: MYORDERS,
@@ -91,7 +97,7 @@ function StripeCheckout(props) {
         result?.data?.orders?.find((o) => o.orderId === _id || o._id === _id) ||
         paidOrder
       await clearCart()
-      FlashMessage({ message: 'Payment successful!' })
+      FlashMessage({ message: msg })
       props.navigation.reset({
         routes: [
           { name: 'Main' },
@@ -105,6 +111,74 @@ function StripeCheckout(props) {
       FlashMessage({ message: e?.message || 'Payment failed' })
       setProcessing(false)
     }
+  }
+
+  const cleanLink = stripeLink.trim()
+  const hasStripeLink = /^https:\/\/.+/i.test(cleanLink)
+
+  const handleOpenLiveStripeLink = async () => {
+    if (!hasStripeLink) {
+      FlashMessage({ message: 'Enter a valid https:// Stripe Payment Link or Checkout URL' })
+      return
+    }
+    await AsyncStorage.setItem(STRIPE_LINK_STORAGE_KEY, cleanLink).catch(() => {})
+    setShowStripeWebView(true)
+  }
+
+  const handlePay = async () => {
+    const digits = cardNumber.replace(/\D/g, '')
+    if (!cardName.trim() || digits.length < 12 || expiry.length < 4 || cvc.length < 3) {
+      FlashMessage({ message: 'Please enter valid card details' })
+      return
+    }
+    setProcessing(true)
+    await new Promise((res) => setTimeout(res, 1100))
+    await completePaidOrder('Sandbox Card payment approved!')
+  }
+
+  if (showStripeWebView && hasStripeLink) {
+    const sep = cleanLink.includes('?') ? '&' : '?'
+    const checkoutUri = `${cleanLink}${sep}client_reference_id=${encodeURIComponent(_id || '')}${
+      email ? `&prefilled_email=${encodeURIComponent(email)}` : ''
+    }`
+    return (
+      <View style={{ flex: 1, backgroundColor: currentTheme.themeBackground }}>
+        <WebView
+          source={{ uri: checkoutUri }}
+          javaScriptEnabled
+          domStorageEnabled
+          startInLoadingState
+          onNavigationStateChange={(nav) => {
+            const url = (nav?.url || '').toLowerCase()
+            if (url.includes('success') || url.includes('checkout/session/complete')) {
+              setShowStripeWebView(false)
+              completePaidOrder('Live Stripe payment completed!')
+            }
+          }}
+        />
+        <View style={styles.webActions}>
+          <TouchableOpacity
+            onPress={() => {
+              setShowStripeWebView(false)
+              completePaidOrder('Stripe payment confirmed!')
+            }}
+            style={[styles.payBtn, { flex: 1, paddingVertical: scale(12) }]}
+          >
+            <TextDefault bolder textColor='#fff'>
+              I Completed Payment ✓
+            </TextDefault>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => setShowStripeWebView(false)}
+            style={[styles.cancelBtn, { paddingHorizontal: scale(14) }]}
+          >
+            <TextDefault bold textColor={currentTheme.fontSecondColor}>
+              Back
+            </TextDefault>
+          </TouchableOpacity>
+        </View>
+      </View>
+    )
   }
 
   return (
@@ -122,8 +196,8 @@ function StripeCheckout(props) {
               </TextDefault>
             </View>
             <TextDefault H4 bolder textColor={currentTheme.main}>
-              {configuration.currencySymbol || '$'}
-              {displayAmount} {currency || ''}
+              {configuration.currencySymbol || '₹'}
+              {displayAmount} {currency || configuration.currency || 'INR'}
             </TextDefault>
           </View>
           <TextDefault small textColor={currentTheme.fontSecondColor}>
@@ -133,7 +207,45 @@ function StripeCheckout(props) {
 
         <View style={[styles.formCard, { backgroundColor: currentTheme.newheaderBG }]}>
           <TextDefault small bold textColor={currentTheme.fontSecondColor}>
-            Cardholder Name
+            Live Stripe Payment Link (optional — for real Stripe Checkout)
+          </TextDefault>
+          <TextInput
+            value={stripeLink}
+            onChangeText={setStripeLink}
+            autoCapitalize='none'
+            placeholder='https://buy.stripe.com/...'
+            placeholderTextColor={currentTheme.fontSecondColor}
+            style={[styles.input, { color: currentTheme.newFontcolor }]}
+          />
+          {hasStripeLink && (
+            <TouchableOpacity
+              activeOpacity={0.85}
+              onPress={handleOpenLiveStripeLink}
+              style={[styles.payBtn, { backgroundColor: '#0EA5E9', marginTop: scale(10) }]}
+            >
+              <TextDefault bolder textColor='#fff'>
+                Open Live Stripe Checkout →
+              </TextDefault>
+            </TouchableOpacity>
+          )}
+
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={() =>
+              props.navigation.replace('Paypal', { _id, amount: displayAmount, currency })
+            }
+            style={styles.paypalAltBtn}
+          >
+            <FontAwesome name='paypal' size={16} color='#0070BA' />
+            <TextDefault small bolder textColor='#0070BA'>
+              Pay Live with Debit / Credit Card via PayPal SDK →
+            </TextDefault>
+          </TouchableOpacity>
+        </View>
+
+        <View style={[styles.formCard, { backgroundColor: currentTheme.newheaderBG }]}>
+          <TextDefault small bold textColor={currentTheme.fontSecondColor}>
+            Sandbox Test Card (No real charge without backend sk_live key)
           </TextDefault>
           <TextInput
             value={cardName}
@@ -185,9 +297,9 @@ function StripeCheckout(props) {
           </View>
 
           <View style={styles.secureRow}>
-            <Ionicons name='lock-closed' size={14} color='#10B981' />
+            <Ionicons name='lock-closed' size={15} color='#10B981' />
             <TextDefault small textColor='#10B981'>
-              Encrypted Test Checkout (Demo card pre-filled)
+              Sandbox Card Simulator • Use PayPal SDK or UPI for Live Charges
             </TextDefault>
           </View>
         </View>
@@ -196,14 +308,14 @@ function StripeCheckout(props) {
           activeOpacity={0.8}
           disabled={processing}
           onPress={handlePay}
-          style={[styles.payBtn, { backgroundColor: currentTheme.main }]}
+          style={styles.payBtn}
         >
           {processing ? (
             <ActivityIndicator color='#fff' />
           ) : (
             <TextDefault H4 bolder textColor='#fff'>
-              Pay {configuration.currencySymbol || '$'}
-              {displayAmount}
+              Pay {configuration.currencySymbol || '₹'}
+              {displayAmount} (Sandbox Card)
             </TextDefault>
           )}
         </TouchableOpacity>
@@ -224,47 +336,70 @@ function StripeCheckout(props) {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  scroll: { padding: scale(16), gap: scale(16) },
+  scroll: { padding: scale(16), gap: scale(14) },
   summaryCard: {
-    borderRadius: scale(12),
+    borderRadius: scale(14),
     padding: scale(16),
     gap: scale(8),
-    borderWidth: 1,
-    borderColor: '#333'
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOpacity: 0.08,
+    shadowRadius: 6
   },
-  rowBetween: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center'
-  },
+  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: scale(10) },
   formCard: {
-    borderRadius: scale(12),
+    borderRadius: scale(14),
     padding: scale(16),
-    gap: scale(10),
-    borderWidth: 1,
-    borderColor: '#333'
+    elevation: 2,
+    shadowColor: '#000',
+    shadowOpacity: 0.08,
+    shadowRadius: 6
   },
   input: {
     borderWidth: 1,
-    borderColor: '#555',
-    borderRadius: scale(8),
+    borderColor: '#D1D5DB',
+    borderRadius: scale(10),
     paddingHorizontal: scale(12),
     paddingVertical: scale(10),
+    marginTop: scale(6),
+    marginBottom: scale(12),
     fontSize: scale(14)
   },
   halfRow: { flexDirection: 'row', gap: scale(12) },
-  halfCol: { flex: 1, gap: scale(6) },
-  secureRow: { flexDirection: 'row', alignItems: 'center', gap: scale(6), marginTop: scale(4) },
-  payBtn: {
-    borderRadius: scale(12),
-    paddingVertical: scale(14),
+  halfCol: { flex: 1 },
+  secureRow: {
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center'
+    gap: scale(6),
+    marginTop: scale(4)
+  },
+  paypalAltBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: scale(8),
+    paddingVertical: scale(11),
+    borderRadius: scale(10),
+    borderWidth: 1,
+    borderColor: '#0070BA',
+    backgroundColor: 'rgba(0, 112, 186, 0.08)'
+  },
+  payBtn: {
+    backgroundColor: '#635BFF',
+    borderRadius: scale(12),
+    paddingVertical: scale(15),
+    alignItems: 'center'
   },
   cancelBtn: {
     paddingVertical: scale(10),
     alignItems: 'center'
+  },
+  webActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: scale(12),
+    gap: scale(10)
   }
 })
 
